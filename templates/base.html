@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Threads Clone</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <style>
+        body {
+            background-color: #000;
+            color: #fff;
+        }
+        .navbar {
+            background-color: #000 !important;
+            border-bottom: 1px solid #333;
+        }
+        .card {
+            background-color: #16181c;
+            border: 1px solid #333;
+            color: #fff;
+        }
+        .form-control {
+            background-color: #16181c;
+            border-color: #333;
+            color: #fff !important;
+        }
+        .form-control:focus {
+            background-color: #16181c;
+            border-color: #1d9bf0;
+            color: #fff !important;
+        }
+        .btn-primary {
+            background-color: #1d9bf0;
+            border-color: #1d9bf0;
+        }
+        .like-btn.liked {
+            color: #f91880 !important;
+        }
+        .repost-btn.reposted {
+            color: #00ba7c !important;
+        }
+        .profile-pic {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="bi bi-threads me-2"></i>Threads
+            </a>
+            
+            <div class="navbar-nav ms-auto">
+                {% if user.is_authenticated %}
+                    <a class="nav-link" href="/profile/{{ user.username }}/">
+                        <i class="bi bi-person"></i> {{ user.username }}
+                    </a>
+                    <a class="nav-link" href="/accounts/logout/">Выйти</a>
+                {% else %}
+                    <a class="nav-link" href="/users/register/">Регистрация</a>
+                    <a class="nav-link" href="/accounts/login/">Вход</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container mt-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <script>
+    // Глобальные функции для лайков и репостов
+    function likeThread(threadId, btn) {
+        $.ajax({
+            url: "/like/" + threadId + "/",
+            type: "POST",
+            data: {},
+            headers: {
+                "X-CSRFToken": getCookie("csrftoken")
+            },
+            success: function(response) {
+                if (response.status === "liked") {
+                    btn.classList.add("liked");
+                    btn.querySelector("i").className = "bi bi-heart-fill";
+                } else {
+                    btn.classList.remove("liked");
+                    btn.querySelector("i").className = "bi bi-heart";
+                }
+                
+                // Обновляем счетчик
+                const countSpan = btn.querySelector(".like-count");
+                if (countSpan) {
+                    countSpan.textContent = response.count;
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Ошибка лайка:", error);
+            }
+        });
+    }
+    
+    function repostThread(threadId, btn) {
+        $.ajax({
+            url: "/repost/" + threadId + "/",
+            type: "POST",
+            data: {},
+            headers: {
+                "X-CSRFToken": getCookie("csrftoken")
+            },
+            success: function(response) {
+                if (response.status === "reposted") {
+                    btn.classList.add("reposted");
+                } else {
+                    btn.classList.remove("reposted");
+                }
+                
+                // Обновляем счетчик
+                const countSpan = btn.querySelector(".repost-count");
+                if (countSpan) {
+                    countSpan.textContent = response.count;
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Ошибка репоста:", error);
+            }
+        });
+    }
+    
+    function followUser(username, btn) {
+        $.ajax({
+            url: "/follow/" + username + "/",
+            type: "POST",
+            data: {},
+            headers: {
+                "X-CSRFToken": getCookie("csrftoken")
+            },
+            success: function(response) {
+                if (response.status === "followed") {
+                    btn.textContent = "Отписаться";
+                    btn.classList.remove("btn-outline-primary");
+                    btn.classList.add("btn-primary");
+                } else {
+                    btn.textContent = "Подписаться";
+                    btn.classList.remove("btn-primary");
+                    btn.classList.add("btn-outline-primary");
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Ошибка подписки:", error);
+            }
+        });
+    }
+    
+    // Функция для получения CSRF токена
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== "") {
+            const cookies = document.cookie.split(";");
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + "=")) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    // Инициализация после загрузки DOM
+    $(document).ready(function() {
+        // Лайки
+        $(document).on("click", ".like-btn", function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const threadId = $(this).data("thread-id");
+            likeThread(threadId, this);
+        });
+        
+        // Репосты
+        $(document).on("click", ".repost-btn", function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const threadId = $(this).data("thread-id");
+            repostThread(threadId, this);
+        });
+        
+        // Подписки
+        $(document).on("click", ".follow-btn", function(e) {
+            e.preventDefault();
+            const username = $(this).data("username");
+            followUser(username, this);
+        });
+    });
+    </script>
+</body>
+</html>

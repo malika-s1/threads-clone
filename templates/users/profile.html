@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card mb-3">
+    <div class="card-body">
+        <h2>@{{ profile_user.username }}</h2>
+        <p>{{ profile_user.full_name }}</p>
+        
+        <div class="d-flex">
+            <div class="me-4">
+                <strong>{{ profile_user.threads.count }}</strong>
+                <div class="text-muted">Постов</div>
+            </div>
+            <div class="me-4">
+                <strong>{{ profile_user.followers.count }}</strong>
+                <div class="text-muted">Подписчиков</div>
+            </div>
+            <div>
+                <strong>{{ profile_user.following.count }}</strong>
+                <div class="text-muted">Подписок</div>
+            </div>
+        </div>
+        
+        {% if user.is_authenticated and user != profile_user %}
+        <button class="btn btn-primary mt-3 follow-btn" data-username="{{ profile_user.username }}">
+            Подписаться
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<h4>Посты пользователя:</h4>
+{% for thread in threads %}
+<div class="card mb-3">
+    <div class="card-body">
+        <p>{{ thread.content|truncatewords:50 }}</p>
+        <a href="/thread/{{ thread.pk }}/" class="btn btn-sm btn-outline-primary">Открыть</a>
+    </div>
+</div>
+{% empty %}
+<p>Пока нет постов</p>
+{% endfor %}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function() {
+    $(".follow-btn").click(function() {
+        const username = $(this).data("username");
+        const btn = $(this);
+        
+        $.post("/follow/" + username + "/", function(response) {
+            if (response.status === "followed") {
+                btn.text("Отписаться").removeClass("btn-primary").addClass("btn-danger");
+            } else {
+                btn.text("Подписаться").removeClass("btn-danger").addClass("btn-primary");
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

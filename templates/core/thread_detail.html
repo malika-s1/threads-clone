@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="/" class="btn btn-outline-secondary">← Назад</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="d-flex">
+            <div class="me-3">
+                <a href="/profile/{{ thread.author.username }}/">
+                    {% if thread.author.profile_picture %}
+                    <img src="{{ thread.author.profile_picture.url }}" class="profile-pic" alt="{{ thread.author.username }}">
+                    {% else %}
+                    <div class="profile-pic bg-primary d-flex align-items-center justify-content-center">
+                        <span class="fw-bold text-white">{{ thread.author.username|first|upper }}</span>
+                    </div>
+                    {% endif %}
+                </a>
+            </div>
+            
+            <div class="flex-grow-1">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <a href="/profile/{{ thread.author.username }}/" class="text-decoration-none">
+                            <h5 class="fw-bold mb-0 text-white">{{ thread.author.full_name }}</h5>
+                            <span class="text-muted">@{{ thread.author.username }}</span>
+                        </a>
+                        <span class="text-muted">· {{ thread.created_at|timesince }} назад</span>
+                    </div>
+                </div>
+                
+                <p class="mb-3 fs-5 text-white">{{ thread.content|linebreaksbr }}</p>
+                
+                {% if thread.image %}
+                <div class="mb-4">
+                    <img src="{{ thread.image.url }}" class="img-fluid rounded" style="max-height: 500px;">
+                </div>
+                {% endif %}
+                
+                <div class="d-flex justify-content-around mb-4">
+                    <button class="btn btn-outline-secondary rounded-pill px-4" onclick="document.getElementById(
+comment-form).scrollIntoView()">
+                        <i class="bi bi-chat me-2"></i> Ответить
+                    </button>
+                    
+                    <button class="btn btn-outline-secondary rounded-pill px-4 repost-btn" data-thread-id="{{ thread.pk }}">
+                        <i class="bi bi-repeat me-2"></i> Репост
+                    </button>
+                    
+                    <button class="btn btn-outline-secondary rounded-pill px-4 like-btn {% if is_liked %}liked{% endif %}" data-thread-id="{{ thread.pk }}">
+                        <i class="bi bi-heart{% if is_liked %}-fill{% endif %} me-2"></i> Нравится
+                    </button>
+                    
+                    <button class="btn btn-outline-secondary rounded-pill px-4">
+                        <i class="bi bi-share me-2"></i> Поделиться
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h5 class="mb-3 text-white">Комментарии</h5>
+
+{% if user.is_authenticated %}
+<div class="card mb-3" id="comment-form">
+    <div class="card-body">
+        <form method="post" action="/thread/{{ thread.pk }}/comment/">
+            {% csrf_token %}
+            <div class="d-flex">
+                <div class="me-3">
+                    {% if user.profile_picture %}
+                    <img src="{{ user.profile_picture.url }}" class="profile-pic" alt="{{ user.username }}">
+                    {% else %}
+                    <div class="profile-pic bg-primary d-flex align-items-center justify-content-center">
+                        <span class="fw-bold text-white">{{ user.username|first|upper }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="flex-grow-1">
+                    <textarea name="content" class="form-control" rows="2" placeholder="Написать комментарий..." required></textarea>
+                    <div class="text-end mt-2">
+                        <button type="submit" class="btn btn-primary">Отправить</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% for comment in comments %}
+<div class="card mb-2">
+    <div class="card-body">
+        <div class="d-flex">
+            <div class="me-3">
+                <a href="/profile/{{ comment.author.username }}/">
+                    {% if comment.author.profile_picture %}
+                    <img src="{{ comment.author.profile_picture.url }}" class="rounded-circle" width="40" height="40" alt="{{ comment.author.username }}">
+                    {% else %}
+                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center" style="width:40px;height:40px;">
+                        <span class="fw-bold text-white">{{ comment.author.username|first|upper }}</span>
+                    </div>
+                    {% endif %}
+                </a>
+            </div>
+            <div class="flex-grow-1">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <a href="/profile/{{ comment.author.username }}/" class="text-decoration-none">
+                            <span class="fw-bold text-white">{{ comment.author.full_name }}</span>
+                            <span class="text-muted">@{{ comment.author.username }}</span>
+                        </a>
+                        <span class="text-muted">· {{ comment.created_at|timesince }} назад</span>
+                    </div>
+                </div>
+                <p class="mb-0 mt-2 text-white">{{ comment.content|linebreaksbr }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="card">
+    <div class="card-body text-center py-4">
+        <p class="text-muted">Пока нет комментариев</p>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

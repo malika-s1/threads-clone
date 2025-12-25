@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Форма создания поста -->
+{% if user.is_authenticated %}
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="post" action="/thread/create/" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="d-flex mb-3">
+                <div class="me-3">
+                    {% if user.profile_picture %}
+                    <img src="{{ user.profile_picture.url }}" class="profile-pic" alt="Profile">
+                    {% else %}
+                    <div class="profile-pic bg-primary d-flex align-items-center justify-content-center">
+                        <span class="fw-bold text-white">{{ user.username|first|upper }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="flex-grow-1">
+                    <textarea name="content" class="form-control" rows="3" placeholder="О чем думаете?" maxlength="500" required></textarea>
+                    <div class="mt-3">
+                        <input type="file" name="image" class="form-control" accept="image/*">
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end">
+                <button type="submit" class="btn btn-primary">Опубликовать</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- Лента постов -->
+{% for thread in threads %}
+<div class="card mb-3" onclick="location.href=
+/thread/
+{ thread.pk }
+/">
+    <div class="card-body">
+        <div class="d-flex">
+            <div class="me-3">
+                <a href="/profile/{{ thread.author.username }}/" onclick="event.stopPropagation()">
+                    {% if thread.author.profile_picture %}
+                    <img src="{{ thread.author.profile_picture.url }}" class="profile-pic" alt="{{ thread.author.username }}">
+                    {% else %}
+                    <div class="profile-pic bg-primary d-flex align-items-center justify-content-center">
+                        <span class="fw-bold text-white">{{ thread.author.username|first|upper }}</span>
+                    </div>
+                    {% endif %}
+                </a>
+            </div>
+            
+            <div class="flex-grow-1">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <a href="/profile/{{ thread.author.username }}/" class="text-decoration-none" onclick="event.stopPropagation()">
+                            <span class="fw-bold text-white">{{ thread.author.full_name }}</span>
+                            <span class="text-muted">@{{ thread.author.username }}</span>
+                        </a>
+                        <span class="text-muted">· {{ thread.created_at|timesince }} назад</span>
+                    </div>
+                </div>
+                
+                <p class="mb-3 text-white">{{ thread.content|truncatewords:100 }}</p>
+                
+                {% if thread.image %}
+                <div class="mb-3">
+                    <img src="{{ thread.image.url }}" class="img-fluid rounded" style="max-height: 400px;">
+                </div>
+                {% endif %}
+                
+                <div class="d-flex justify-content-between text-muted mt-3">
+                    <a href="/thread/{{ thread.pk }}/" class="btn btn-sm btn-link text-muted" onclick="event.stopPropagation()">
+                        <i class="bi bi-chat"></i> <span class="comment-count">{{ thread.comments.count }}</span>
+                    </a>
+                    
+                    <button class="btn btn-sm btn-link text-muted repost-btn" data-thread-id="{{ thread.pk }}" onclick="event.stopPropagation()">
+                        <i class="bi bi-repeat"></i> <span class="repost-count">{{ thread.reposts_m2m.count }}</span>
+                    </button>
+                    
+                    <button class="btn btn-sm btn-link text-muted like-btn" data-thread-id="{{ thread.pk }}" onclick="event.stopPropagation()">
+                        <i class="bi bi-heart"></i> <span class="like-count">{{ thread.likes.count }}</span>
+                    </button>
+                    
+                    <button class="btn btn-sm btn-link text-muted" onclick="event.stopPropagation()">
+                        <i class="bi bi-share"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <h4 class="mt-3 text-white">Лента пуста</h4>
+        <p class="text-muted">Начните читать пользователей или создайте первый пост!</p>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

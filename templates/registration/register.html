@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="text-center mb-4 text-white">Регистрация</h2>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-white">Имя пользователя:</label>
+                        <input type="text" name="username" class="form-control" style="color: white !important;" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-white">Email:</label>
+                        <input type="email" name="email" class="form-control" style="color: white !important;" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-white">Пароль:</label>
+                        <input type="password" name="password1" class="form-control" style="color: white !important;" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-white">Подтвердите пароль:</label>
+                        <input type="password" name="password2" class="form-control" style="color: white !important;" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">Зарегистрироваться</button>
+                    
+                    <div class="text-center mt-3">
+                        <a href="{% url 
+login %}" class="text-white">Уже есть аккаунт? Войти</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

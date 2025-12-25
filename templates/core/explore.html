@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4 text-white">🔥 Популярное</h2>
+
+{% for thread in threads %}
+<div class="card mb-3" onclick="location.href=
+% url 'thread_detail' thread.pk %
+">
+    <div class="card-body">
+        <div class="d-flex">
+            <div class="me-3">
+                <strong class="text-white">{{ thread.author.username }}</strong>
+            </div>
+            <div>
+                <p class="text-white">{{ thread.content|truncatewords:50 }}</p>
+                <div class="d-flex">
+                    <span class="me-3 text-white">❤️ {{ thread.get_like_count }}</span>
+                    <span class="me-3 text-white">💬 {{ thread.get_comment_count }}</span>
+                    <span class="text-white">🔄 {{ thread.get_repost_count }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-fire display-1 text-muted"></i>
+        <h4 class="mt-3 text-white">Пока нет популярных постов</h4>
+        <p class="text-muted">Будьте первым, кто создаст тренд!</p>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}
